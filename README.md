@@ -2,12 +2,13 @@
 
 ## Project Overview
 
-A Bash-based automation project designed to simplify log file backups in a Linux environment. The project reduces manual intervention and supports regular log backups to improve data availability and system maintenance.
+A Bash-based automation project designed to simplify log file backups in a Linux environment. The project automates weekly log backups and compression to reduce manual intervention, optimize storage usage, and improve system maintenance.
 
 ## Objectives
 
-- Automate log file backups.
+- Automate weekly log file backups.
 - Reduce repetitive system administration tasks.
+- Optimize storage usage through automatic compression.
 - Organize backup files for easier retrieval.
 - Practice Linux administration and Bash scripting.
 - Support scheduled execution using Cron.
@@ -18,7 +19,19 @@ A Bash-based automation project designed to simplify log file backups in a Linux
 - Linux (Ubuntu)
 - Windows Subsystem for Linux (WSL)
 - Cron
+- Gzip
 - Git and GitHub
+
+## Implemented Features
+
+- Automated weekly log backups.
+- Automatic backup directory creation.
+- Date-based backup filenames.
+- Automatic file compression using Gzip.
+- Source file existence validation.
+- Basic error handling.
+- Automatic removal of incomplete compressed backups.
+- Preservation of original log files.
 
 ## Getting Started
 
@@ -31,7 +44,7 @@ cd automated-log-backup
 
 ## Script Configuration
 
-Review the `backup_logs.sh` script and configure the source log file and destination directory according to your environment.
+Configure the source log file and destination directory according to your environment.
 
 ```bash
 LOG_FILE="/var/log/syslog"
@@ -44,15 +57,68 @@ Grant execution permission:
 chmod +x backup_logs.sh
 ```
 
-Run the script manually to verify that it works correctly:
+Run the script manually:
 
 ```bash
 ./backup_logs.sh
 ```
 
+Verify the generated backup:
+
+```bash
+ls -lh ~/log_backup
+```
+
+## Automatic Backup Compression
+
+The script uses Gzip to compress log files directly into the backup directory without modifying or deleting the original log file.
+
+```bash
+gzip -c "$LOG_FILE" > "$BACKUP_FILE"
+```
+
+### Compression Benefits
+
+- Reduced disk space consumption.
+- Efficient long-term backup storage.
+- Preservation of original log content.
+- Easier backup transfer and archiving.
+
+### Managing Compressed Backups
+
+Navigate to the backup directory:
+
+```bash
+cd ~/log_backup
+```
+
+Read a compressed backup without decompressing it:
+
+```bash
+zcat syslog_2026-12-16.log.gz
+```
+
+Check the compression ratio:
+
+```bash
+gzip -l syslog_2026-12-16.log.gz
+```
+
+Verify compressed file integrity:
+
+```bash
+gzip -t syslog_2026-12-16.log.gz
+```
+
+Decompress the file while preserving the compressed backup:
+
+```bash
+gunzip -k syslog_2026-12-16.log.gz
+```
+
 ## Automating Backups Using Cron
 
-To automate the backup process, a Cron job is configured to execute the Bash script every seven days.
+Cron is used to schedule the backup script to execute automatically every seven days.
 
 ### Step 1: Start the Cron Service
 
@@ -60,85 +126,10 @@ To automate the backup process, a Cron job is configured to execute the Bash scr
 sudo service cron start
 ```
 
-Verify that the service is running:
+Verify the service status:
 
 ```bash
 sudo service cron status
 ```
 
-### Step 2: Configure the Cron Job
-
-Open the Crontab editor:
-
-```bash
-crontab -e
-```
-
-Add the following Cron expression:
-
-```cron
-0 0 * * 0 /bin/bash /home/hagar_tawfik/projects/backup-logs/backup_logs.sh
-```
-
-This schedules the script to execute automatically every Sunday at midnight.
-
-### Cron Expression Breakdown
-
-| Field | Value | Description |
-|---|---|---|
-| Minute | 0 | Start of the hour |
-| Hour | 0 | Midnight |
-| Day of Month | * | Any day |
-| Month | * | Any month |
-| Day of Week | 0 | Sunday |
-
-### Step 3: Verify the Scheduled Job
-
-Display the configured Cron jobs:
-
-```bash
-crontab -l
-```
-
-### Step 4: Verify Backup Files
-
-```bash
-ls -lh ~/log_backup
-```
-
-Expected backup directory structure:
-
-```text
-log_backup/
-├── syslog_2026-12-20.log
-├── syslog_2026-12-27.log
-└── syslog_2027-01-03.log
-```
-
-Each backup contains a dated copy of the source log file without modifying or deleting the original content.
-
-**Note:** The script path should be adjusted according to the local environment. When using WSL, the distribution and Cron service must be running at the scheduled execution time.
-
-## Key Learning Outcomes
-
-- Linux file and directory management.
-- Bash scripting and task automation.
-- Backup and recovery fundamentals.
-- Job scheduling using Cron.
-- File validation and basic error handling.
-- Version control using Git and GitHub.
-
-## Future Improvements
-
-- Automatic backup compression.
-- Backup retention policies.
-- Advanced error handling and execution logging.
-- Backup integrity verification.
-- Incremental log backups.
-- Notifications when backup operations fail.
-
-## Author
-
-Hagar Gamaz
-
-Developed as part of my hands-on DataOps learning journey.
+### Step 2: Configure

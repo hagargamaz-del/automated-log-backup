@@ -4,16 +4,19 @@
 LOG_FILE="/var/log/syslog"
 BACKUP_DIR="$HOME/log_backup"
 DATE=$(date +%Y-%m-%d)
+BACKUP_FILE="$BACKUP_DIR/syslog_$DATE.log.gz"
 
-# Create backup directory if it doesn't exist
+# Create backup directory
 mkdir -p "$BACKUP_DIR"
 
 # Check if the log file exists
 if [ -f "$LOG_FILE" ]; then
 
-    if cp "$LOG_FILE" "$BACKUP_DIR/syslog_$DATE.log"; then
-        echo "[$DATE] Backup completed successfully."
+    # Compress and save the log file
+    if gzip -c "$LOG_FILE" > "$BACKUP_FILE"; then
+        echo "[$DATE] Compressed backup completed successfully."
     else
+        rm -f "$BACKUP_FILE"
         echo "[$DATE] Backup failed."
         exit 1
     fi
